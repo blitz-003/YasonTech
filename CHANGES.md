@@ -127,3 +127,14 @@ the root cause, and the fix.
   before the endpoint runs, so bad input returns HTTP 422 with a clear message
   instead of HTTP 500 or a nonsense document.
 - **Tests:** `tests/test_validation.py` (including `request_invalid.json`)
+
+## FEAT-4a — Store `application_date` and migrate the legacy schema
+
+- **Where:** `app/db.py` (`init_db`, `save_document`), `app/main.py` (`generate`)
+- **What:** New documents store the ISO `application_date`. On startup,
+  `init_db()` checks `PRAGMA table_info`; if the column is missing (old
+  production schema) it runs `ALTER TABLE ADD COLUMN`, then backfills every
+  existing row with `substr(created_at, 1, 10)`. The migration is idempotent and
+  keeps all existing records.
+- **Tests:** `tests/test_db.py::test_save_document_stores_application_date`,
+  `tests/test_db.py::test_init_db_migrates_legacy_schema_without_losing_rows`
