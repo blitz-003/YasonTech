@@ -1,6 +1,8 @@
+from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
 
 from app import db
 from app.models import ApplicationRequest
@@ -45,3 +47,21 @@ def documents(name: Optional[str] = None):
 def monthly_report(year: int = Query(..., ge=1900, le=9999)):
     # FEAT-4b: grouping and summing happen in db.monthly_report() with SQL.
     return db.monthly_report(year)
+
+
+@app.get("/documents/{doc_id}/download")
+def download_document(doc_id: int):
+    # FEAT-5: serve the generated .docx, or 404 if the row/file is missing.
+    record = db.get_document(doc_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Document not found")
+    file_path = Path(record["file_path"])
+    if not file_path.is_file():
+        raise HTTPException(status_code=404, detail="Document file not found")
+    return FileResponse(
+        file_path,
+        media_type=(
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ),
+        filename=file_path.name,
+    )

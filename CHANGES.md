@@ -148,3 +148,10 @@ the root cause, and the fix.
   builds the 12 months and `COUNT`/`SUM`/`GROUP BY`/`ROUND` do the aggregation in
   SQL; months with no documents return zeros.
 - **Tests:** `tests/test_reports.py`
+
+## FEAT-5 — Download a generated document
+
+- **Where:** `app/main.py` (`GET /documents/{id}/download`)
+- **What:** Returns the stored `.docx` with `FileResponse`. Returns HTTP 404 when
+  the id does not exist or the file is missing.
+- **Tests:** `tests/test_download.py`
