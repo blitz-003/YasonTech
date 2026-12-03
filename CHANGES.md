@@ -19,3 +19,12 @@ the root cause, and the fix.
 - **How:** Add the amounts as `Decimal(str(amount))` and quantize the result to
   2 decimal places with `ROUND_HALF_UP`, returning a float for the DB/JSON layer.
 - **Test:** `tests/test_utils.py::test_calculate_total_is_exact_for_money`
+
+## BUG-3 — Amounts lose their paisa
+
+- **Where:** `app/utils.py`, `format_amount()`
+- **Why:** The value was cast with `int(amount)` before formatting, which
+  truncated the fractional part (`2500.50` became `2,500`).
+- **How:** Format the original value with `f"{amount:,.2f}"` so the thousands
+  separator and the two decimal places are both kept.
+- **Test:** `tests/test_utils.py::test_format_amount_keeps_two_decimals`

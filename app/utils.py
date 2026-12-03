@@ -17,7 +17,9 @@ def calculate_total(items):
 
 def format_amount(amount):
     """Format a money amount for display, e.g. 1500.5 -> '1,500.50'."""
-    return f"{int(amount):,}"
+    # BUG-3: int(amount) truncated the paisa, so 2500.50 was shown as "2,500".
+    # FIX: keep thousands separators and always show exactly 2 decimal places.
+    return f"{amount:,.2f}"
 
 
 def format_date(date_string):
