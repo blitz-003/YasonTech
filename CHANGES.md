@@ -36,3 +36,12 @@ the root cause, and the fix.
   not the month. Every date rendered the month as `00` (e.g. `03/00/2026`).
 - **How:** Use `%m` (month) in `d.strftime("%d/%m/%Y")`.
 - **Test:** `tests/test_utils.py::test_format_date_day_month_year`
+
+## BUG-5 — A request without an address crashes
+
+- **Where:** `app/services.py`, `build_context()`
+- **Why:** `address` is optional (`Optional[str]`), but the code called
+  `data["address"].strip()` unconditionally, raising `AttributeError` on `None`.
+- **How:** Use `(data.get("address") or "").strip()` so a missing address becomes
+  an empty string.
+- **Test:** `tests/test_context.py::test_context_without_address_does_not_crash`
