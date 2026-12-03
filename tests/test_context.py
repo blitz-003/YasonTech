@@ -1,5 +1,6 @@
 import copy
 
+from app.models import ApplicationRequest
 from app.services import build_context
 
 BASIC = {
@@ -53,3 +54,16 @@ def test_reference_number_is_optional():
 
     without_reference = copy.deepcopy(BASIC)
     assert build_context(without_reference)["reference_number"] is None
+
+
+def test_currency_prefixes_every_amount():
+    data = copy.deepcopy(BASIC)
+    data["currency"] = "usd"
+    ctx = build_context(data)
+    assert ctx["items"][0]["amount_display"] == "USD 1,500.00"
+    assert ctx["total_display"] == "USD 4,300.50"
+
+
+def test_request_model_defaults_currency_to_bdt():
+    request = ApplicationRequest(**copy.deepcopy(BASIC))
+    assert request.currency == "BDT"

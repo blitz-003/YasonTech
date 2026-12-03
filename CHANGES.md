@@ -105,3 +105,15 @@ the root cause, and the fix.
   empty paragraph or `None` appears.
 - **Tests:** `tests/test_context.py::test_reference_number_is_optional`,
   `tests/test_template.py::test_reference_line_only_appears_when_provided`
+
+## FEAT-2 — Optional currency on every amount
+
+- **Where:** `app/models.py` (`ApplicationRequest`), `app/utils.py`
+  (`format_amount`), `app/services.py` (`build_context`)
+- **What:** Added optional `currency` with default `"BDT"` on the request model.
+  Every item amount and the total are formatted as `<currency> 1,500.00` (the
+  currency code is uppercased). Existing callers/tests that do not pass a
+  currency keep the old `1,500.00` output.
+- **Tests:** `tests/test_utils.py::test_format_amount_with_currency`,
+  `tests/test_context.py::test_currency_prefixes_every_amount`,
+  `tests/test_context.py::test_request_model_defaults_currency_to_bdt`

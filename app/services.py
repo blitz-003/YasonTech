@@ -25,6 +25,9 @@ def build_context(data, context=None):
     # to None when not supplied so the template can hide the whole line.
     reference_number = data.get("reference_number")
     context["reference_number"] = reference_number.strip() if reference_number else None
+    # FEAT-2: optional currency prefix for every amount. The request model
+    # supplies "BDT" by default; direct callers that omit it get no prefix.
+    currency = (data.get("currency") or "").strip().upper()
     # BUG-5: address is optional and can be None, so None.strip() raised AttributeError.
     # FIX: treat a missing/None address as an empty string.
     context["address"] = (data.get("address") or "").strip()
@@ -40,12 +43,12 @@ def build_context(data, context=None):
         new_item = {}
         new_item["description"] = item["description"]
         new_item["amount"] = item["amount"]
-        new_item["amount_display"] = format_amount(item["amount"])
+        new_item["amount_display"] = format_amount(item["amount"], currency)
         items.append(new_item)
     context["items"] = items
     total = calculate_total(data["items"])
     context["total"] = total
-    context["total_display"] = format_amount(total)
+    context["total_display"] = format_amount(total, currency)
     context["item_count"] = len(data["items"])
     return context
 

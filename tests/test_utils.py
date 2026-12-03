@@ -17,6 +17,11 @@ def test_format_amount_keeps_two_decimals():
     assert format_amount(25000) == "25,000.00"
 
 
+def test_format_amount_with_currency():
+    assert format_amount(1500.5, "BDT") == "BDT 1,500.50"
+    assert format_amount(15.75, "USD") == "USD 15.75"
+
+
 def test_format_date_day_month_year():
     assert format_date("2026-12-03") == "03/12/2026"
 

@@ -16,11 +16,13 @@ def calculate_total(items):
     return float(total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
-def format_amount(amount):
+def format_amount(amount, currency=None):
     """Format a money amount for display, e.g. 1500.5 -> '1,500.50'."""
     # BUG-3: int(amount) truncated the paisa, so 2500.50 was shown as "2,500".
     # FIX: keep thousands separators and always show exactly 2 decimal places.
-    return f"{amount:,.2f}"
+    display = f"{amount:,.2f}"
+    # FEAT-2: optional currency prefix, e.g. "BDT 1,500.00".
+    return f"{currency} {display}" if currency else display
 
 
 def format_date(date_string):
