@@ -117,3 +117,13 @@ the root cause, and the fix.
 - **Tests:** `tests/test_utils.py::test_format_amount_with_currency`,
   `tests/test_context.py::test_currency_prefixes_every_amount`,
   `tests/test_context.py::test_request_model_defaults_currency_to_bdt`
+
+## FEAT-3 — Input validation returns HTTP 422
+
+- **Where:** `app/models.py` (`Item`, `ApplicationRequest`)
+- **What:** `items` must contain at least one entry, every `amount` must be a
+  finite number greater than 0, and `application_date` must be a real
+  `YYYY-MM-DD` date that is not in the future. These are enforced by Pydantic
+  before the endpoint runs, so bad input returns HTTP 422 with a clear message
+  instead of HTTP 500 or a nonsense document.
+- **Tests:** `tests/test_validation.py` (including `request_invalid.json`)
