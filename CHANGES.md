@@ -54,3 +54,13 @@ the root cause, and the fix.
   `remarks`) stayed in the dict and were reused for later applicants.
 - **How:** Default `context` to `None` and create a new `{}` on every call.
 - **Test:** `tests/test_context.py::test_one_applicant_does_not_affect_the_next`
+
+## BUG-6 — Applicant name and file path are mixed up in `/documents`
+
+- **Where:** `app/db.py`, `save_document()`
+- **Why:** The `INSERT` columns were `(applicant_name, file_path, ...)` but the
+  values were `(file_path, applicant_name, ...)`. Every saved row had the two
+  fields swapped, so `/documents` returned the path as the name and vice versa.
+- **How:** Insert the arguments in the same order as the columns.
+- **Tests:** `tests/test_db.py::test_saved_record_has_correct_fields`,
+  `tests/test_db.py::test_list_documents_newest_first`

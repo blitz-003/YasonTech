@@ -33,10 +33,14 @@ def init_db(db_path=None):
 def save_document(applicant_name, file_path, total_amount, db_path=None):
     """Insert a record and return its new id."""
     conn = get_connection(db_path)
+    # BUG-6: values were inserted as (file_path, applicant_name, ...) while the
+    # columns are (applicant_name, file_path, ...), so /documents showed the
+    # applicant name and the file path swapped.
+    # FIX: pass the arguments in the same order as the INSERT columns.
     cur = conn.execute(
         "INSERT INTO documents (applicant_name, file_path, total_amount, created_at) "
         "VALUES (?, ?, ?, ?)",
-        (file_path, applicant_name, total_amount, datetime.now().isoformat()),
+        (applicant_name, file_path, total_amount, datetime.now().isoformat()),
     )
     conn.commit()
     new_id = cur.lastrowid
