@@ -138,3 +138,13 @@ the root cause, and the fix.
   keeps all existing records.
 - **Tests:** `tests/test_db.py::test_save_document_stores_application_date`,
   `tests/test_db.py::test_init_db_migrates_legacy_schema_without_losing_rows`
+
+## FEAT-4b — Monthly report with SQL aggregation
+
+- **Where:** `app/db.py` (`monthly_report`), `app/main.py`
+  (`GET /reports/monthly`)
+- **What:** `GET /reports/monthly?year=YYYY` returns all 12 months with
+  `month` (`"2026-11"`), `document_count`, and `total_amount`. A recursive CTE
+  builds the 12 months and `COUNT`/`SUM`/`GROUP BY`/`ROUND` do the aggregation in
+  SQL; months with no documents return zeros.
+- **Tests:** `tests/test_reports.py`

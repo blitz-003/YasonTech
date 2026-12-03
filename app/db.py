@@ -92,3 +92,30 @@ def get_document(doc_id, db_path=None):
     row = conn.execute("SELECT * FROM documents WHERE id = ?", (doc_id,)).fetchone()
     conn.close()
     return dict(row) if row else None
+
+
+def monthly_report(year, db_path=None):
+    """Return document count and total per month for `year` (all 12 months)."""
+    # FEAT-4b: generate the 12 months and aggregate with SQL, not a Python loop.
+    conn = get_connection(db_path)
+    rows = conn.execute(
+        """
+        WITH RECURSIVE months(m) AS (
+            SELECT 1
+            UNION ALL
+            SELECT m + 1 FROM months WHERE m < 12
+        )
+        SELECT printf('%s-%02d', ?, m) AS month,
+               COUNT(d.id) AS document_count,
+               ROUND(COALESCE(SUM(d.total_amount), 0), 2) AS total_amount
+        FROM months
+        LEFT JOIN documents d
+          ON substr(d.application_date, 1, 4) = ?
+         AND CAST(substr(d.application_date, 6, 2) AS INTEGER) = m
+        GROUP BY m
+        ORDER BY m
+        """,
+        (str(year), str(year)),
+    ).fetchall()
+    conn.close()
+    return [dict(row) for row in rows]

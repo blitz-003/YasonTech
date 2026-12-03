@@ -1,6 +1,6 @@
 from typing import Optional
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 
 from app import db
 from app.models import ApplicationRequest
@@ -39,3 +39,9 @@ def documents(name: Optional[str] = None):
     if name:
         return db.search_documents(name)
     return db.list_documents()
+
+
+@app.get("/reports/monthly")
+def monthly_report(year: int = Query(..., ge=1900, le=9999)):
+    # FEAT-4b: grouping and summing happen in db.monthly_report() with SQL.
+    return db.monthly_report(year)
