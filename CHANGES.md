@@ -28,3 +28,11 @@ the root cause, and the fix.
 - **How:** Format the original value with `f"{amount:,.2f}"` so the thousands
   separator and the two decimal places are both kept.
 - **Test:** `tests/test_utils.py::test_format_amount_keeps_two_decimals`
+
+## BUG-4 — Wrong date on the document
+
+- **Where:** `app/utils.py`, `format_date()`
+- **Why:** The output format used `%M`, which is the **minute** in `strftime`,
+  not the month. Every date rendered the month as `00` (e.g. `03/00/2026`).
+- **How:** Use `%m` (month) in `d.strftime("%d/%m/%Y")`.
+- **Test:** `tests/test_utils.py::test_format_date_day_month_year`

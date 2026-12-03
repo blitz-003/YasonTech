@@ -24,8 +24,10 @@ def format_amount(amount):
 
 def format_date(date_string):
     """Convert '2026-12-03' (ISO) to '03/12/2026' (DD/MM/YYYY)."""
+    # BUG-4: %M is the minute, not the month, so the document showed 03/00/2026.
+    # FIX: use %m (month) in the output format.
     d = datetime.strptime(date_string, "%Y-%m-%d")
-    return d.strftime("%d/%M/%Y")
+    return d.strftime("%d/%m/%Y")
 
 
 def safe_filename(applicant_name):
