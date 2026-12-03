@@ -193,3 +193,24 @@ the root cause, and the fix.
   becomes `0.3`.
 - **Tests:** `tests/test_repair.py` (issue detection, dry-run leaves the DB
   unchanged, apply fixes fields and creates a backup, second apply is idempotent)
+
+## BONUS-2 — Optional AI summary with an offline fallback
+
+- **Where:** `app/ai_summary.py` (new), `app/services.py` (`build_context`),
+  `templates/application_template.docx` (new `Summary` paragraph)
+- **What:** Every document now has a short `Summary` paragraph. If
+  `OPENAI_API_KEY` is set, a one-paragraph summary is requested from the OpenAI
+  chat API using the standard library (`urllib`) with a 10-second timeout, so no
+  new package was added. The key is loaded from a **gitignored `.env` file**
+  (`.env.example` shows the format) by a small stdlib loader at startup; real
+  process environment variables take precedence. `OPENAI_MODEL` is optional
+  (default `gpt-4o-mini`). The key is never logged, committed, or written to
+  disk.
+- **Fallback:** with no key, or if the API errors/times out/returns empty text,
+  the service uses a deterministic local sentence built from the applicant
+  name, item count, date, total, and priority flag. Generation therefore always
+  succeeds offline.
+- **Tests:** `tests/test_summary.py` (fallback without a key, LLM result used
+  when a key is present, fallback on API failure/empty result, prompt contains
+  the applicant and items, `build_context` adds the summary, and the summary is
+  rendered into the `.docx`)

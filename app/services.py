@@ -7,6 +7,7 @@ from pathlib import Path
 
 from docxtpl import DocxTemplate
 
+from app.ai_summary import generate_summary
 from app.utils import calculate_total, format_amount, format_date, safe_filename
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -51,6 +52,9 @@ def build_context(data, context=None):
     context["total"] = total
     context["total_display"] = format_amount(total, currency)
     context["item_count"] = len(data["items"])
+    # BONUS-2: add the optional LLM summary. Without OPENAI_API_KEY it uses a
+    # local fallback, so the service still works offline.
+    context["summary"] = generate_summary(context)
     return context
 
 
