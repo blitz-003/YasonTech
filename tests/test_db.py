@@ -20,3 +20,17 @@ def test_list_documents_newest_first(tmp_path):
 
     records = db.list_documents(db_path=db_file)
     assert [r["applicant_name"] for r in records] == ["Second", "First"]
+
+
+def test_search_documents_matches_name_and_is_not_injectable(tmp_path):
+    db_file = tmp_path / "test.db"
+    db.init_db(db_file)
+    db.save_document("Rahim Uddin", "a.docx", 1, db_path=db_file)
+    db.save_document("Karim Hossain", "b.docx", 2, db_path=db_file)
+
+    assert [r["applicant_name"] for r in db.search_documents("rahim", db_path=db_file)] == [
+        "Rahim Uddin"
+    ]
+
+    # A quote in the search term must be treated as text, never as SQL.
+    assert db.search_documents("' OR '1'='1", db_path=db_file) == []

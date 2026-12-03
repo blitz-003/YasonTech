@@ -85,3 +85,12 @@ the root cause, and the fix.
 - **How:** Rewrote the tag to `{{ item.amount_display }}` inside the `.docx`
   (the rest of the archive is unchanged).
 - **Test:** `tests/test_template.py::test_every_template_variable_exists_in_context`
+
+## BUG-U2 — SQL injection in document search (unreported, dangerous)
+
+- **Where:** `app/db.py`, `search_documents()`
+- **Why:** The query was built with an f-string
+  (`... LIKE '%{name}%'`), so user input could inject SQL and change the query.
+- **How:** Use a bound parameter (`WHERE applicant_name LIKE ?`) and pass the
+  `%name%` pattern separately, so the value is always treated as data.
+- **Test:** `tests/test_db.py::test_search_documents_matches_name_and_is_not_injectable`

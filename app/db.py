@@ -59,8 +59,11 @@ def list_documents(db_path=None):
 def search_documents(name, db_path=None):
     """Return records whose applicant name contains `name` (case-insensitive)."""
     conn = get_connection(db_path)
-    query = f"SELECT * FROM documents WHERE applicant_name LIKE '%{name}%' ORDER BY id DESC"
-    rows = conn.execute(query).fetchall()
+    # BUG-U2: `name` was interpolated directly into the SQL string, so a quote
+    # could change the WHERE clause (SQL injection).
+    # FIX: bind the search value as a parameter and build the LIKE pattern here.
+    query = "SELECT * FROM documents WHERE applicant_name LIKE ? ORDER BY id DESC"
+    rows = conn.execute(query, (f"%{name}%",)).fetchall()
     conn.close()
     return [dict(r) for r in rows]
 
