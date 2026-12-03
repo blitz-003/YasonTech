@@ -170,3 +170,26 @@ the root cause, and the fix.
 - **Tests:** `tests/test_pdf.py` (mocked conversion, missing LibreOffice,
   failure fallback, `pdf_path` in the response, and a real LibreOffice
   integration test that skips when `soffice` is unavailable)
+
+## BONUS-3 — Repair the bad rows already in the legacy database
+
+- **Where:** `scripts/repair_legacy_data.py` (one-time, opt-in script)
+- **What was wrong in `sample_data/legacy_documents.db`:** the production data
+  still carries the effects of the Part 2 bugs:
+  1. **All 6 rows have `applicant_name` and `file_path` swapped** (the BUG-6
+     bug), e.g. name `output/Tanvir_Ahmed.docx` and path `Tanvir Ahmed`.
+  2. **Row 4 lost its Bangla filename**: `output/.docx` for `রহিম উদ্দিন`
+     (the BUG-7 bug).
+  3. **Row 5 stores a float artifact**, total `0.30000000000000004` instead of
+     `0.30` (the BUG-U3 bug).
+- **How:** The script detects the unambiguous swap (a `.docx` path in the name
+  column), rebuilds empty/Bangla filenames with a Unicode-preserving helper, and
+  rounds totals with `Decimal(ROUND_HALF_UP)`. It is **not** run at startup:
+  dry-run is the default, `--apply` writes the changes, a timestamped `.bak`
+  backup is created first, and a second run is a no-op (idempotent). The
+  provided `sample_data` fixture is left untouched.
+- **Dry-run result:** `Would repair 6 row(s)` — rows 1–3 and 5–6 swap back to
+  the correct name/path, row 4 becomes `output/রহিম_উদ্দিন_4.docx`, row 5 total
+  becomes `0.3`.
+- **Tests:** `tests/test_repair.py` (issue detection, dry-run leaves the DB
+  unchanged, apply fixes fields and creates a backup, second apply is idempotent)
