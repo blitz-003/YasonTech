@@ -21,6 +21,10 @@ def build_context(data, context=None):
     if context is None:
         context = {}
     context["applicant_name"] = data["applicant_name"].strip()
+    # FEAT-1: optional reference number. Keep the key always present, but set it
+    # to None when not supplied so the template can hide the whole line.
+    reference_number = data.get("reference_number")
+    context["reference_number"] = reference_number.strip() if reference_number else None
     # BUG-5: address is optional and can be None, so None.strip() raised AttributeError.
     # FIX: treat a missing/None address as an empty string.
     context["address"] = (data.get("address") or "").strip()

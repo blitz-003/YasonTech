@@ -44,3 +44,12 @@ def test_one_applicant_does_not_affect_the_next():
     second["applicant_name"] = "Karim Hossain"
     ctx = build_context(second)
     assert not ctx.get("remarks")
+
+
+def test_reference_number_is_optional():
+    with_reference = copy.deepcopy(BASIC)
+    with_reference["reference_number"] = "YASS-2026-0142"
+    assert build_context(with_reference)["reference_number"] == "YASS-2026-0142"
+
+    without_reference = copy.deepcopy(BASIC)
+    assert build_context(without_reference)["reference_number"] is None

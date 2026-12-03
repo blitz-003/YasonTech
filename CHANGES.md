@@ -94,3 +94,14 @@ the root cause, and the fix.
 - **How:** Use a bound parameter (`WHERE applicant_name LIKE ?`) and pass the
   `%name%` pattern separately, so the value is always treated as data.
 - **Test:** `tests/test_db.py::test_search_documents_matches_name_and_is_not_injectable`
+
+## FEAT-1 — Optional reference number
+
+- **Where:** `app/models.py` (`ApplicationRequest`), `app/services.py`
+  (`build_context`), `templates/application_template.docx`
+- **What:** Added optional `reference_number`. When supplied, the document shows
+  `Reference No: <value>` directly under the applicant name. When omitted, the
+  template's `{%p if reference_number %}` block removes the whole line, so no
+  empty paragraph or `None` appears.
+- **Tests:** `tests/test_context.py::test_reference_number_is_optional`,
+  `tests/test_template.py::test_reference_line_only_appears_when_provided`
