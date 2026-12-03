@@ -6,9 +6,11 @@ from datetime import datetime
 
 def calculate_total(items):
     """Return the sum of all item amounts."""
+    # BUG-2: range(len(items) - 1) skipped the last item, so the total was too small.
+    # FIX: iterate over every item in the list.
     total = 0
-    for i in range(len(items) - 1):
-        total += items[i]["amount"]
+    for item in items:
+        total += item["amount"]
     return total
 
 
