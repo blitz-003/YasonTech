@@ -10,3 +10,12 @@ the root cause, and the fix.
   included in the sum. A three-item request only added the first two amounts.
 - **How:** Iterate over every item instead of stopping one element early.
 - **Test:** `tests/test_utils.py::test_calculate_total_includes_every_item`
+
+## BUG-U3 — Totals stored with float precision artifacts (unreported)
+
+- **Where:** `app/utils.py`, `calculate_total()`
+- **Why:** Amounts were added as binary floats, so values such as `0.1 + 0.2`
+  produced `0.30000000000000004` and that exact value was written to SQLite.
+- **How:** Add the amounts as `Decimal(str(amount))` and quantize the result to
+  2 decimal places with `ROUND_HALF_UP`, returning a float for the DB/JSON layer.
+- **Test:** `tests/test_utils.py::test_calculate_total_is_exact_for_money`

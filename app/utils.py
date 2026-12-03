@@ -2,16 +2,17 @@
 
 import re
 from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal
 
 
 def calculate_total(items):
     """Return the sum of all item amounts."""
     # BUG-2: range(len(items) - 1) skipped the last item, so the total was too small.
     # FIX: iterate over every item in the list.
-    total = 0
-    for item in items:
-        total += item["amount"]
-    return total
+    # BUG-U3: plain float addition stored values like 0.30000000000000004 in the DB.
+    # FIX: add money with Decimal and round the result to 2 decimal places.
+    total = sum((Decimal(str(item["amount"])) for item in items), Decimal("0"))
+    return float(total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def format_amount(amount):
