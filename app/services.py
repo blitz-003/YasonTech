@@ -1,5 +1,6 @@
 """Builds the template context and renders the Word document."""
 
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -63,15 +64,37 @@ def render_document(context):
     return out_path
 
 
+def _find_soffice():
+    """Return the LibreOffice executable path, or None if it is not installed."""
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    if soffice:
+        return soffice
+    # FEAT-6: the Windows installer does not add LibreOffice to PATH, so also
+    # look in its standard install folders before giving up.
+    candidates = (
+        Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "LibreOffice" / "program" / "soffice.exe",
+        Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "LibreOffice" / "program" / "soffice.exe",
+    )
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
 def convert_to_pdf(docx_path):
     """Convert a .docx file to PDF with LibreOffice (if installed). Returns the PDF path or None."""
-    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    soffice = _find_soffice()
     if not soffice:
         return None
-    subprocess.run(
-        [soffice, "--headless", "--convert-to", "pdf", "--outdir", str(Path(docx_path).parent), str(docx_path)],
-        check=True,
-        capture_output=True,
-    )
+    # FEAT-6: a failed conversion must never break DOCX generation, so a
+    # missing/broken LibreOffice just yields no PDF instead of an exception.
+    try:
+        subprocess.run(
+            [soffice, "--headless", "--convert-to", "pdf", "--outdir", str(Path(docx_path).parent), str(docx_path)],
+            check=True,
+            capture_output=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
     pdf_path = Path(docx_path).with_suffix(".pdf")
     return pdf_path if pdf_path.exists() else None

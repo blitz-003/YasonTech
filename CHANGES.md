@@ -155,3 +155,18 @@ the root cause, and the fix.
 - **What:** Returns the stored `.docx` with `FileResponse`. Returns HTTP 404 when
   the id does not exist or the file is missing.
 - **Tests:** `tests/test_download.py`
+
+## FEAT-6 — PDF generated alongside every DOCX
+
+- **Where:** `app/services.py` (`_find_soffice`, `convert_to_pdf`),
+  `app/main.py` (`/generate`)
+- **What:** After rendering the `.docx`, `/generate` now calls the provided
+  LibreOffice `convert_to_pdf()` and returns the resulting `pdf_path` (or
+  `null`). Since the Windows LibreOffice installer does not add `soffice` to
+  `PATH`, `_find_soffice()` also checks the standard install folders. A missing
+  or failing LibreOffice no longer raises: the DOCX is still generated and the
+  PDF is simply skipped, so document generation never breaks. No new Python
+  dependencies were added.
+- **Tests:** `tests/test_pdf.py` (mocked conversion, missing LibreOffice,
+  failure fallback, `pdf_path` in the response, and a real LibreOffice
+  integration test that skips when `soffice` is unavailable)

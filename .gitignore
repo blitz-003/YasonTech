@@ -5,3 +5,4 @@ venv/
 documents.db
 output/*.docx
 output/*.pdf
+.env
