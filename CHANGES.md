@@ -64,3 +64,14 @@ the root cause, and the fix.
 - **How:** Insert the arguments in the same order as the columns.
 - **Tests:** `tests/test_db.py::test_saved_record_has_correct_fields`,
   `tests/test_db.py::test_list_documents_newest_first`
+
+## BUG-7 — Two applicants with Bangla names overwrite each other
+
+- **Where:** `app/utils.py`, `safe_filename()`
+- **Why:** The regex `[^A-Za-z0-9]+` removed every non-ASCII character, so a
+  Bangla name produced `.docx`. All such documents used the same path, so the
+  second save replaced the first one.
+- **How:** Keep Unicode word characters (`\w`), fall back to `document` when the
+  name is empty after cleaning, and append a short unique suffix
+  (`uuid4().hex[:8]`) so distinct requests never share a file path.
+- **Test:** `tests/test_utils.py::test_safe_filename_never_empty_and_unique_for_bangla_names`
