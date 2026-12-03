@@ -75,3 +75,13 @@ the root cause, and the fix.
   name is empty after cleaning, and append a short unique suffix
   (`uuid4().hex[:8]`) so distinct requests never share a file path.
 - **Test:** `tests/test_utils.py::test_safe_filename_never_empty_and_unique_for_bangla_names`
+
+## BUG-8 — The Amount column of the fee table is empty
+
+- **Where:** `templates/application_template.docx` (`word/document.xml`)
+- **Why:** The template used the misspelled tag `{{ item.amount_dispaly }}`, but
+  `build_context()` provides `amount_display`. Jinja rendered the unknown field
+  as empty, so the Amount column showed nothing for every item.
+- **How:** Rewrote the tag to `{{ item.amount_display }}` inside the `.docx`
+  (the rest of the archive is unchanged).
+- **Test:** `tests/test_template.py::test_every_template_variable_exists_in_context`
