@@ -13,8 +13,13 @@ TEMPLATE_PATH = BASE_DIR / "templates" / "application_template.docx"
 OUTPUT_DIR = BASE_DIR / "output"
 
 
-def build_context(data, context={}):
+def build_context(data, context=None):
     # NOTE: written in a hurry by the previous developer
+    # BUG-U1: the default context={} was shared between requests, so remarks (and
+    # other keys) from one applicant leaked into the next applicant's document.
+    # FIX: create a fresh context dict for every call.
+    if context is None:
+        context = {}
     context["applicant_name"] = data["applicant_name"].strip()
     # BUG-5: address is optional and can be None, so None.strip() raised AttributeError.
     # FIX: treat a missing/None address as an empty string.

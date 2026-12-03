@@ -45,3 +45,12 @@ the root cause, and the fix.
 - **How:** Use `(data.get("address") or "").strip()` so a missing address becomes
   an empty string.
 - **Test:** `tests/test_context.py::test_context_without_address_does_not_crash`
+
+## BUG-U1 — One applicant's data appears on another document (unreported, dangerous)
+
+- **Where:** `app/services.py`, `build_context()`
+- **Why:** The function used a mutable default argument `context={}`. Python
+  creates that default dict once, so keys written for one request (for example
+  `remarks`) stayed in the dict and were reused for later applicants.
+- **How:** Default `context` to `None` and create a new `{}` on every call.
+- **Test:** `tests/test_context.py::test_one_applicant_does_not_affect_the_next`
